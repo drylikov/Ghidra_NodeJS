@@ -1,4 +1,4 @@
-# Ghidra_NodeJS
+# Ghidra NodeJS
 
 <p>
   <a href="https://github.com/drylikov/Ghidra_NodeJS/actions/workflows/ci.yml">
