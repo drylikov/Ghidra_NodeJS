@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [drylikov]
+  pull_request:
+    branches: [drylikov]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate extension metadata and XML configs
+        run: |
+          python3 - << 'EOF'
+          import os, sys, xml.etree.ElementTree as ET
+
+          with open("extension.properties", encoding="utf-8") as f:
+              props = f.read()
+          for required in ("name=@extname@", "version=@extversion@", "description=", "author="):
+              if required not in props:
+                  print(f"Missing in extension.properties: {required}")
+                  sys.exit(1)
+          if "The extension description can be customized" in props:
+              print("extension.properties still uses the default description placeholder")
+              sys.exit(1)
+
+          with open("build.gradle", encoding="utf-8") as f:
+              gradle = f.read()
+          if "buildExtension.gradle" not in gradle:
+              print("build.gradle does not apply support/buildExtension.gradle")
+              sys.exit(1)
+
+          xml_files = []
+          for name in (".project", ".classpath", ".antProperties.xml"):
+              if os.path.exists(name):
+                  xml_files.append(name)
+          for root, _, files in os.walk("data"):
+              for fn in files:
+                  if fn.endswith((".xml", ".ldefs", ".pspec", ".cspec", ".opinion")):
+                      xml_files.append(os.path.join(root, fn))
+
+          for path in sorted(xml_files):
+              ET.parse(path)
+              print("Valid XML:", path)
+
+          java_files = [
+              os.path.join(r, fn)
+              for r, _, fs in os.walk("src")
+              for fn in fs if fn.endswith(".java")
+          ]
+          if not java_files:
+              print("No Java sources found in src/")
+              sys.exit(1)
+          print(f"OK: {len(java_files)} Java source file(s), {len(xml_files)} XML/Ghidra file(s) validated.")
+          EOF
