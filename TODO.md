@@ -1,6 +1,6 @@
-#TODO:
+# TODO
 
-1) function arguments order
-2) types
-3) imports
-4) semantics for pcodeop stub instructions
+1. Function arguments order
+2. Types
+3. Imports
+4. Semantics for pcodeop stub instructions
