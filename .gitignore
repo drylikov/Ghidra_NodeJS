@@ -1,0 +1,17 @@
+# Build outputs
+build/
+dist/
+bin/
+.gradle/
+*.class
+*.zip
+
+# Logs
+*.log
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
